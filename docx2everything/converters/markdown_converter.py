@@ -65,6 +65,22 @@ def get_heading_level(pStyle_val, styles_info=None):
     return None
 
 
+def is_on_off_enabled(elem):
+    """
+    Returns the effective value of an OpenXML CT_OnOff element.
+
+    Missing w:val defaults to true; explicit 0/false/off disables it.
+    """
+    if elem is None:
+        return False
+
+    val = elem.get(qn('w:val'))
+    if val is None:
+        return True
+
+    return val.strip().lower() not in ('0', 'false', 'off')
+
+
 def parse_run_to_markdown(r_elem, hyperlinks=None, images=None, img_dir=None, zipf=None, link_url=None, footnotes=None, endnotes=None):
     """
     Converts a text run (<w:r>) to markdown with formatting.
@@ -115,10 +131,10 @@ def parse_run_to_markdown(r_elem, hyperlinks=None, images=None, img_dir=None, zi
     
     # Apply formatting (check all formatting first, then apply appropriately)
     if rPr is not None:
-        is_bold = rPr.find(qn('w:b')) is not None
-        is_italic = rPr.find(qn('w:i')) is not None
-        is_strike = (rPr.find(qn('w:strike')) is not None or 
-                     rPr.find(qn('w:delText')) is not None)
+        is_bold = is_on_off_enabled(rPr.find(qn('w:b')))
+        is_italic = is_on_off_enabled(rPr.find(qn('w:i')))
+        is_strike = (is_on_off_enabled(rPr.find(qn('w:strike'))) or
+                     is_on_off_enabled(rPr.find(qn('w:delText'))))
         
         # Apply formatting in correct order (strikethrough, then bold/italic)
         if is_strike:
