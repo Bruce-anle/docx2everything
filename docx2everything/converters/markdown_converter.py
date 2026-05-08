@@ -511,6 +511,9 @@ def parse_body_to_markdown(root, numbering_info=None, hyperlinks=None, images=No
     markdown_parts = []
     body = root.find(qn('w:body'))
     
+    if body is None and root.tag in (qn('w:hdr'), qn('w:ftr')):
+        body = root
+
     if body is None:
         return ''
     
