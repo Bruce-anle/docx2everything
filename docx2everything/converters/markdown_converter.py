@@ -65,6 +65,22 @@ def get_heading_level(pStyle_val, styles_info=None):
     return None
 
 
+def is_on_off_enabled(elem):
+    """
+    Returns the effective value of an OpenXML CT_OnOff element.
+
+    Missing w:val defaults to true; explicit 0/false/off disables it.
+    """
+    if elem is None:
+        return False
+
+    val = elem.get(qn('w:val'))
+    if val is None:
+        return True
+
+    return val.strip().lower() not in ('0', 'false', 'off')
+
+
 def parse_run_to_markdown(r_elem, hyperlinks=None, images=None, img_dir=None, zipf=None, link_url=None, footnotes=None, endnotes=None):
     """
     Converts a text run (<w:r>) to markdown with formatting.
@@ -161,8 +177,7 @@ def parse_paragraph_to_markdown(p_elem, numbering_info=None, hyperlinks=None, im
     has_page_break = False
     if pPr is not None:
         page_break_before = pPr.find(qn('w:pageBreakBefore'))
-        if page_break_before is not None:
-            has_page_break = True
+        has_page_break = is_on_off_enabled(page_break_before)
     
     # Check for section break
     has_section_break = False
