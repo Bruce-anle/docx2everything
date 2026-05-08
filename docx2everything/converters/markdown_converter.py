@@ -619,7 +619,9 @@ def convert_to_markdown(zipf, filelist, img_dir=None):
             try:
                 header_xml = zipf.read(fname)
                 header_root = ET.fromstring(header_xml)
-                header_md = parse_body_to_markdown(header_root, numbering_info, hyperlinks, images, img_dir, zipf, footnotes=footnotes, endnotes=endnotes, comments=comments, styles_info=styles_info, charts=charts)
+                header_rels = 'word/_rels/' + os.path.basename(fname) + '.rels'
+                header_hyperlinks, header_images = parse_relationships(zipf, header_rels)
+                header_md = parse_body_to_markdown(header_root, numbering_info, header_hyperlinks, header_images, img_dir, zipf, footnotes=footnotes, endnotes=endnotes, comments=comments, styles_info=styles_info, charts=charts)
                 if header_md:
                     markdown_parts.append(header_md)
             except Exception:
@@ -644,7 +646,9 @@ def convert_to_markdown(zipf, filelist, img_dir=None):
             try:
                 footer_xml = zipf.read(fname)
                 footer_root = ET.fromstring(footer_xml)
-                footer_md = parse_body_to_markdown(footer_root, numbering_info, hyperlinks, images, img_dir, zipf, footnotes=footnotes, endnotes=endnotes, comments=comments, styles_info=styles_info, charts=charts)
+                footer_rels = 'word/_rels/' + os.path.basename(fname) + '.rels'
+                footer_hyperlinks, footer_images = parse_relationships(zipf, footer_rels)
+                footer_md = parse_body_to_markdown(footer_root, numbering_info, footer_hyperlinks, footer_images, img_dir, zipf, footnotes=footnotes, endnotes=endnotes, comments=comments, styles_info=styles_info, charts=charts)
                 if footer_md:
                     markdown_parts.append(footer_md)
             except Exception:
