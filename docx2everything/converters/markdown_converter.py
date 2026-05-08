@@ -395,6 +395,7 @@ def parse_table_to_markdown(tbl_elem, hyperlinks=None, images=None, img_dir=None
     
     markdown_rows = []
     num_cols = 0
+    vertical_merge_values = {}
     
     # First pass: determine number of columns and extract all rows
     col_alignments = []  # Track column alignments
@@ -408,11 +409,16 @@ def parse_table_to_markdown(tbl_elem, hyperlinks=None, images=None, img_dir=None
             tcPr = cell.find(qn('w:tcPr'))
             grid_span = 1
             cell_alignment = 'left'  # Default alignment
+            v_merge = None
             
             if tcPr is not None:
                 gridSpan_elem = tcPr.find(qn('w:gridSpan'))
                 if gridSpan_elem is not None:
                     grid_span = int(gridSpan_elem.get('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}val', 1))
+                
+                vMerge_elem = tcPr.find(qn('w:vMerge'))
+                if vMerge_elem is not None:
+                    v_merge = vMerge_elem.get('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}val', 'continue')
                 
                 # Check for cell alignment
                 jc_elem = tcPr.find(qn('w:jc'))
@@ -433,6 +439,14 @@ def parse_table_to_markdown(tbl_elem, hyperlinks=None, images=None, img_dir=None
                     cell_text += p_text + ' '
             
             cell_text = cell_text.strip().replace('\n', ' ').replace('|', '\\|')
+            col_idx = len(row_data)
+            
+            if v_merge == 'restart':
+                vertical_merge_values[col_idx] = cell_text
+            elif v_merge == 'continue':
+                cell_text = vertical_merge_values.get(col_idx, cell_text)
+            else:
+                vertical_merge_values.pop(col_idx, None)
             
             # Add merged cells
             row_data.append(cell_text)
