@@ -167,7 +167,8 @@ def parse_paragraph_to_markdown(p_elem, numbering_info=None, hyperlinks=None, im
     # Check for section break
     has_section_break = False
     sectPr = p_elem.find(qn('w:sectPr'))
-    if sectPr is not None:
+    nested_sectPr = pPr.find(qn('w:sectPr')) if pPr is not None else None
+    if sectPr is not None or nested_sectPr is not None:
         has_section_break = True
     
     # Check for heading
