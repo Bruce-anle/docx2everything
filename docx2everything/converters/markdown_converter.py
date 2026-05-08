@@ -347,6 +347,22 @@ def parse_paragraph_to_markdown(p_elem, numbering_info=None, hyperlinks=None, im
                     para_text += '\n![' + img_filename + '](' + img_md_path + ')\n'
                 elif img_path:
                     para_text += '\n![' + os.path.basename(img_path) + '](' + img_path + ')\n'
+
+    # Handle legacy VML images.
+    for pict in p_elem.findall('.//' + qn('w:pict')):
+        image_data = pict.find('.//{urn:schemas-microsoft-com:vml}imagedata')
+        if image_data is None:
+            continue
+
+        rel_id = image_data.get('{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id')
+        if rel_id and images:
+            img_path = images.get(rel_id, '')
+            if img_dir and img_path:
+                img_filename = os.path.basename(img_path)
+                img_md_path = os.path.join(img_dir, img_filename)
+                para_text += '\n![' + img_filename + '](' + img_md_path + ')\n'
+            elif img_path:
+                para_text += '\n![' + os.path.basename(img_path) + '](' + img_path + ')\n'
     
     para_text = para_text.strip()
     
